@@ -3,25 +3,37 @@ const jobTableBody = document.querySelector("#jobTable tbody");
 const filterStatus = document.getElementById("filterStatus");
 const exportBtn = document.getElementById("exportBtn");
 
-let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+let jobs = [];
+try {
+  jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+} catch (e) {
+  jobs = [];
+}
+
+function saveJobs() {
+  try {
+    localStorage.setItem("jobs", JSON.stringify(jobs));
+  } catch (e) {
+    // localStorage may be unavailable or full
+  }
+}
 
 function renderJobs() {
   jobTableBody.innerHTML = "";
   const filter = filterStatus.value;
-  jobs
-    .filter(job => filter === "All" || job.status === filter)
-    .forEach((job, index) => {
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td>${job.company}</td>
-        <td>${job.role}</td>
-        <td>${job.status}</td>
-        <td>
-          <button onclick="deleteJob(${index})">Delete</button>
-        </td>
-      `;
-      jobTableBody.appendChild(row);
-    });
+  jobs.forEach((job, index) => {
+    if (filter !== "All" && job.status !== filter) return;
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${job.company}</td>
+      <td>${job.role}</td>
+      <td>${job.status}</td>
+      <td>
+        <button onclick="deleteJob(${index})">Delete</button>
+      </td>
+    `;
+    jobTableBody.appendChild(row);
+  });
 }
 
 jobForm.addEventListener("submit", e => {
@@ -31,14 +43,14 @@ jobForm.addEventListener("submit", e => {
   const status = document.getElementById("status").value;
 
   jobs.push({ company, role, status });
-  localStorage.setItem("jobs", JSON.stringify(jobs));
+  saveJobs();
   renderJobs();
   jobForm.reset();
 });
 
 function deleteJob(index) {
   jobs.splice(index, 1);
-  localStorage.setItem("jobs", JSON.stringify(jobs));
+  saveJobs();
   renderJobs();
 }
 
